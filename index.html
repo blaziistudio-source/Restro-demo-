@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGNI — Fire-Forged Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --charcoal: #1B1512;
+      --charcoal-2: #241C17;
+      --charcoal-3: #2E241D;
+      --ember: #E85D2C;
+      --ember-dim: #B7451E;
+      --turmeric: #D4A24C;
+      --maroon: #5C1A1A;
+      --cream: #F2E8D8;
+      --cream-dim: #C9BBA0;
+      --cream-faint: rgba(242, 232, 216, 0.08);
+      --font-display: 'Fraunces', serif;
+      --font-body: 'Work Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--charcoal);
+      color: var(--cream);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ::selection {
+      background: var(--ember);
+      color: var(--charcoal);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--turmeric);
+      outline-offset: 3px;
+    }
+
+    /* ---------- background ember texture ---------- */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.05;
+      background-image: radial-gradient(circle at 1px 1px, var(--cream) 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+
+    /* ---------- nav ---------- */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 5vw;
+      background: linear-gradient(to bottom, rgba(27, 21, 18, 0.9), transparent);
+      transition: background .3s ease, padding .3s ease;
+    }
+
+    header.scrolled {
+      background: rgba(27, 21, 18, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 14px 5vw;
+      border-bottom: 1px solid var(--cream-faint);
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .logo span {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.25em;
+      color: var(--turmeric);
+      font-weight: 400;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.4rem;
+    }
+
+    nav a {
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: var(--ember);
+      transition: width .3s ease;
+    }
+
+    nav a:hover {
+      color: var(--cream);
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    .nav-cta {
+      border: 1px solid var(--turmeric);
+      padding: 9px 20px;
+      border-radius: 2px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--turmeric) !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--turmeric);
+      color: var(--charcoal) !important;
+    }
+
+    .nav-cta::after {
+      display: none;
+    }
+
+    .burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      z-index: 60;
+    }
+
+    .burger span {
+      width: 26px;
+      height: 2px;
+      background: var(--cream);
+      display: block;
+      transition: transform .3s ease, opacity .3s ease;
+    }
+
+    /* ---------- hero ---------- */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 0 5vw;
+      perspective: 1400px;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 78% 45%, rgba(232, 93, 44, 0.28), transparent 60%),
+        radial-gradient(ellipse 40% 40% at 85% 70%, rgba(212, 162, 76, 0.14), transparent 65%),
+        var(--charcoal);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 620px;
+      margin-top: 3vh;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--turmeric);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: var(--turmeric);
+    }
+
+    h1.hero-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(3.2rem, 8vw, 6.4rem);
+      line-height: 0.96;
+      letter-spacing: -0.01em;
+    }
+
+    h1.hero-title em {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--ember);
+    }
+
+    .hero-sub {
+      margin-top: 26px;
+      font-size: 1.08rem;
+      color: var(--cream-dim);
+      line-height: 1.7;
+      max-width: 480px;
+      font-weight: 300;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 18px;
+      margin-top: 42px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 15px 32px;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: transform .25s ease, background .25s ease, color .25s ease;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: var(--ember);
+      color: var(--charcoal);
+      border: 1px solid var(--ember);
+      font-weight: 500;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      background: var(--turmeric);
+      border-color: var(--turmeric);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--cream-faint);
+      color: var(--cream-dim);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cream);
+      color: var(--cream);
+      transform: translateY(-3px);
+    }
+
+    /* 3D tandoor disc */
+    .tandoor-wrap {
+      position: absolute;
+      right: 4vw;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(46vw, 560px);
+      height: min(46vw, 560px);
+      z-index: 2;
+      transform-style: preserve-3d;
+    }
+
+    .tandoor-disc {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid var(--cream-faint);
+    }
+
+    .ring.r2 {
+      inset: 9%;
+      border-color: rgba(212, 162, 76, 0.18);
+    }
+
+    .ring.r3 {
+      inset: 20%;
+      border-color: rgba(232, 93, 44, 0.22);
+    }
+
+    .core {
+      position: absolute;
+      inset: 32%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #FFDBA8, var(--ember) 40%, var(--maroon) 78%, #200a06 100%);
+      box-shadow: 0 0 90px 20px rgba(232, 93, 44, 0.45), inset 0 0 60px rgba(0, 0, 0, 0.4);
+      transform: translateZ(40px);
+      animation: flicker 4s ease-in-out infinite;
+    }
+
+    @keyframes flicker {
+
+      0%,
+      100% {
+        filter: brightness(1);
+      }
+
+      50% {
+        filter: brightness(1.12);
+      }
+    }
+
+    .skewer {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 78%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cream-dim) 15%, var(--cream-dim) 85%, transparent);
+      transform-origin: center;
+      transform: translate(-50%, -50%) translateZ(60px) rotate(var(--rot));
+      opacity: 0.5;
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 36px;
+      left: 5vw;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      color: var(--cream-dim);
+      text-transform: uppercase;
+    }
+
+    .scroll-cue .line {
+      width: 1px;
+      height: 34px;
+      background: linear-gradient(var(--turmeric), transparent);
+      animation: pulse-line 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-line {
+
+      0%,
+      100% {
+        opacity: 0.3;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    /* ---------- section shared ---------- */
+    section {
+      position: relative;
+      padding: 130px 5vw;
+      z-index: 2;
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 70px;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ember);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+      line-height: 1.08;
+    }
+
+    .section-desc {
+      margin-top: 20px;
+      color: var(--cream-dim);
+      font-size: 1.02rem;
+      line-height: 1.75;
+      max-width: 520px;
+      font-weight: 300;
+    }
+
+    /* ---------- philosophy ---------- */
+    .philosophy {
+      background: var(--charcoal-2);
+      border-top: 1px solid var(--cream-faint);
+      border-bottom: 1px solid var(--cream-faint);
+    }
+
+    .phil-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 50px;
+    }
+
+    .phil-card {
+      padding: 34px 6px 0;
+      border-top: 1px solid rgba(212, 162, 76, 0.35);
+    }
+
+    .phil-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--turmeric);
+      letter-spacing: 0.1em;
+    }
+
+    .phil-card h3 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 1.5rem;
+      margin: 16px 0 12px;
+      font-style: italic;
+    }
+
+    .phil-card p {
+      color: var(--cream-dim);
+      font-size: 0.94rem;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ---------- diet legend + filter tabs ---------- */
+    .diet-legend {
+      display: flex;
+      gap: 22px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .diet-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--cream-dim);
+      text-transform: uppercase;
+    }
+
+    .diet-mark {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .diet-mark.veg {
+      border: 1.5px solid #6FA85A;
+    }
+
+    .diet-mark.nonveg {
+      border: 1.5px solid var(--ember);
+    }
+
+    .diet-mark::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .diet-mark.veg::after {
+      background: #6FA85A;
+    }
+
+    .diet-mark.nonveg::after {
+      background: var(--ember);
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 10px;
+      margin: 34px 0 46px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      border: 1px solid var(--cream-faint);
+      border-radius: 999px;
+      color: var(--cream-dim);
+      background: transparent;
+      cursor: pointer;
+      transition: all .25s ease;
+    }
+
+    .filter-tab:hover {
+      border-color: var(--turmeric);
+      color: var(--cream);
+    }
+
+    .filter-tab.active {
+      background: var(--ember);
+      border-color: var(--ember);
+      color: var(--charcoal);
+      font-weight: 500;
+    }
+
+    /* ---------- menu — 3D flip cards ---------- */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 34px;
+    }
+
+    .flip-card {
+      perspective: 1200px;
+      height: 320px;
+      transition: opacity .35s ease, transform .35s ease;
+    }
+
+    .flip-card.hidden {
+      display: none;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: left;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .flip-card:hover .flip-inner,
+    .flip-card:focus-within .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-front,
+    .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 6px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .flip-front {
+      background: var(--charcoal-3);
+      border: 1px solid var(--cream-faint);
+      justify-content: flex-end;
+    }
+
+    .dish-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.05) contrast(1.02);
+    }
+
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(27, 21, 18, 0.15) 0%, rgba(27, 21, 18, 0.35) 45%, rgba(27, 21, 18, 0.94) 100%);
+    }
+
+    .diet-badge {
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(27, 21, 18, 0.6);
+      z-index: 2;
+    }
+
+    .diet-badge.veg {
+      border: 1.5px solid #6FA85A;
+    }
+
+    .diet-badge.nonveg {
+      border: 1.5px solid var(--ember);
+    }
+
+    .diet-badge::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .diet-badge.veg::after {
+      background: #6FA85A;
+    }
+
+    .diet-badge.nonveg::after {
+      background: var(--ember);
+    }
+
+    .flip-front .flip-tag,
+    .flip-front h3,
+    .flip-front .flip-price {
+      position: relative;
+      z-index: 2;
+    }
+
+    .flip-tag {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--turmeric);
+      margin-bottom: 10px;
+    }
+
+    .flip-front h3 {
+      font-family: var(--font-display);
+      font-size: 1.42rem;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--cream);
+    }
+
+    .flip-price {
+      font-family: var(--font-mono);
+      color: var(--cream-dim);
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    .flip-back {
+      background: linear-gradient(160deg, var(--ember-dim), var(--maroon));
+      transform: rotateY(180deg);
+      justify-content: center;
+      border: 1px solid rgba(232, 93, 44, 0.5);
+    }
+
+    .flip-back p {
+      font-size: 0.96rem;
+      line-height: 1.75;
+      color: var(--cream);
+      font-weight: 300;
+    }
+
+    .flip-back .flip-tag {
+      color: rgba(242, 232, 216, 0.75);
+    }
+
+    .menu-note {
+      margin-top: 44px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cream-dim);
+      letter-spacing: 0.03em;
+    }
+
+    /* ---------- gallery / ambience ---------- */
+    .ambience {
+      background: var(--charcoal-2);
+      border-top: 1px solid var(--cream-faint);
+      border-bottom: 1px solid var(--cream-faint);
+    }
+
+    .amb-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      grid-template-rows: 220px 220px;
+      gap: 20px;
+    }
+
+    .amb-tile {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--cream-faint);
+      display: flex;
+      align-items: flex-end;
+      padding: 20px;
+      transition: transform .4s ease;
+      background: linear-gradient(200deg, #2E241D, #1B1512);
+    }
+
+    .amb-tile:hover {
+      transform: translateY(-6px);
+    }
+
+    .amb-tile.a1 {
+      grid-row: span 2;
+    }
+
+    .amb-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .amb-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(27, 21, 18, 0.05) 40%, rgba(27, 21, 18, 0.85) 100%);
+    }
+
+    .amb-label {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--cream-dim);
+      text-transform: uppercase;
+    }
+
+    /* ---------- reserve ---------- */
+    .reserve-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--cream-faint);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      padding: 10px 2px;
+    }
+
+    input:focus,
+    select:focus {
+      border-bottom-color: var(--ember);
+    }
+
+    select option {
+      background: var(--charcoal-2);
+    }
+
+    .submit-row {
+      margin-top: 12px;
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      margin-top: 6px;
+    }
+
+    .info-item {
+      border-top: 1px solid var(--cream-faint);
+      padding-top: 18px;
+    }
+
+    .info-item h4 {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--turmeric);
+      margin-bottom: 8px;
+    }
+
+    .info-item p {
+      color: var(--cream-dim);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    /* ---------- footer ---------- */
+    footer {
+      padding: 60px 5vw 40px;
+      border-top: 1px solid var(--cream-faint);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+
+    .foot-logo {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+
+    .foot-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .foot-links a {
+      font-size: 0.82rem;
+      color: var(--cream-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .foot-links a:hover {
+      color: var(--cream);
+    }
+
+    .foot-copy {
+      width: 100%;
+      margin-top: 30px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: rgba(242, 232, 216, 0.35);
+    }
+
+    /* ---------- reveal on scroll ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 980px) {
+      .phil-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .amb-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 180px 180px 180px;
+      }
+
+      .amb-tile.a1 {
+        grid-row: span 1;
+        grid-column: span 2;
+      }
+
+      .reserve-wrap {
+        grid-template-columns: 1fr;
+        gap: 50px;
+      }
+
+      .tandoor-wrap {
+        opacity: 0.55;
+        width: 70vw;
+        height: 70vw;
+        right: -10vw;
+      }
+    }
+
+    @media (max-width: 680px) {
+      nav ul {
+        position: fixed;
+        inset: 0 0 0 30%;
+        background: var(--charcoal-2);
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 40px;
+        gap: 2rem;
+        transform: translateX(100%);
+        transition: transform .4s ease;
+        z-index: 55;
+        border-left: 1px solid var(--cream-faint);
+      }
+
+      nav ul.open {
+        transform: translateX(0);
+      }
+
+      .burger {
+        display: flex;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .amb-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+
+      .amb-tile.a1 {
+        grid-column: auto;
+        height: 220px;
+      }
+
+      section {
+        padding: 90px 6vw;
+      }
+
+      .hero {
+        padding: 0 6vw;
+      }
+
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="grain"></div>
+
+  <header id="siteHeader">
+    <a href="#home" class="logo">AGNI <span>FIRE-FORGED KITCHEN</span></a>
+    <nav>
+      <ul id="navList">
+        <li><a href="#flame">The Flame</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#reserve" class="nav-cta">Reserve</a></li>
+      </ul>
+    </nav>
+    <button class="burger" id="burgerBtn" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+
+    <div class="tandoor-wrap" id="tandoorWrap">
+      <div class="tandoor-disc" id="tandoorDisc">
+        <div class="ring"></div>
+        <div class="ring r2"></div>
+        <div class="ring r3"></div>
+        <div class="skewer" style="--rot:12deg"></div>
+        <div class="skewer" style="--rot:-28deg"></div>
+        <div class="skewer" style="--rot:55deg"></div>
+        <div class="core"></div>
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <p class="eyebrow">Est. Delhi · Tandoor &amp; Open Flame</p>
+      <h1 class="hero-title">Everything<br>begins with <em>fire.</em></h1>
+      <p class="hero-sub">AGNI is a fifteen-seat tandoor kitchen where every dish passes through open flame before it
+        reaches your table — smoked, charred, and finished by hand, never masked.</p>
+      <div class="hero-actions">
+        <a href="#reserve" class="btn btn-primary">Reserve a Table</a>
+        <a href="#menu" class="btn btn-ghost">View the Menu</a>
+      </div>
+    </div>
+
+    <div class="scroll-cue">
+      <div class="line"></div>Scroll
+    </div>
+  </section>
+
+  <section class="philosophy" id="flame">
+    <div class="section-head reveal">
+      <p class="section-eyebrow">The Flame</p>
+      <h2>Three fires, one kitchen.</h2>
+      <p class="section-desc">No induction, no shortcuts. Every station in AGNI answers to a different kind of heat —
+        each one chosen for what it does to a single ingredient.</p>
+    </div>
+    <div class="phil-grid">
+      <div class="phil-card reveal">
+        <p class="phil-num">Clay — 480°C</p>
+        <h3>The Tandoor</h3>
+        <p>A century-old clay oven fired with mango wood charcoal. Meat and bread cook in the same radiant heat, four
+          feet apart, twelve minutes apart.</p>
+      </div>
+      <div class="phil-card reveal">
+        <p class="phil-num">Iron — Direct</p>
+        <h3>The Sigri</p>
+          <p>An open charcoal grill for anything that wants a hard char and a soft centre — prawns, aubergine, paneer
+            steaks, whole green chillies.</p>
+      </div>
+      <div class="phil-card reveal">
+        <p class="phil-num">Smoke — Slow</p>
+        <h3>The Dhungar</h3>
+        <p>A live coal, a drop of ghee, a sealed pot. Dals and curries rest under smoke for twenty minutes before
+          they're allowed to leave the kitchen.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu">
+    <div class="section-head reveal">
+      <p class="section-eyebrow">The Fire Menu</p>
+      <h2>Twelve dishes, no substitutions.</h2>
+      <p class="section-desc">Hover — or tap, on a phone — to turn each card over the flame.</p>
+      <div class="diet-legend">
+        <span class="diet-chip"><span class="diet-mark veg"></span>Vegetarian</span>
+        <span class="diet-chip"><span class="diet-mark nonveg"></span>Non-Vegetarian</span>
+      </div>
+    </div>
+
+    <div class="filter-tabs" role="tablist" aria-label="Filter menu by diet">
+      <button class="filter-tab active" data-filter="all">All Dishes</button>
+      <button class="filter-tab" data-filter="veg">Veg</button>
+      <button class="filter-tab" data-filter="nonveg">Non-Veg</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+      <div class="flip-card reveal" tabindex="0" data-diet="nonveg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="butter-chicken.jpg" alt="Butter Chicken" loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge nonveg" aria-label="Non-vegetarian"></span>
+            <p class="flip-tag">Clay Oven &amp; Sigri</p>
+            <h3>Butter Chicken</h3>
+            <p class="flip-price">₹ 620</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Tandoor-charred chicken simmered in a slow-fired tomato and butter gravy, finished with cream and a pinch
+              of smoked fenugreek.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="nonveg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/grilled,prawns" alt="Ember Prawns"
+              loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge nonveg" aria-label="Non-vegetarian"></span>
+            <p class="flip-tag">Sigri Grill</p>
+            <h3>Ember Prawns</h3>
+            <p class="flip-price">₹ 720</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Tiger prawns glazed in tamarind and jaggery, grilled over open coal, finished with curry leaf oil and
+              toasted coconut.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="veg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/dal,lentils" alt="Black Cardamom Dal"
+              loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge veg" aria-label="Vegetarian"></span>
+            <p class="flip-tag">Dhungar Smoke</p>
+            <h3>Black Cardamom Dal</h3>
+            <p class="flip-price">₹ 380</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Whole black lentils simmered twelve hours, finished under live coal smoke with ghee, ginger, and a
+              whisper of garlic.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="nonveg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/mutton,biryani" alt="Mutton Biryani"
+              loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge nonveg" aria-label="Non-vegetarian"></span>
+            <p class="flip-tag">Dhungar Smoke</p>
+            <h3>Mutton Biryani</h3>
+            <p class="flip-price">₹ 780</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Slow-fired mutton layered with saffron rice, sealed and smoked on dum for two hours, served with burnt
+              onion raita.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="veg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/paneer,tikka" alt="Sigri Paneer Tikka"
+              loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge veg" aria-label="Vegetarian"></span>
+            <p class="flip-tag">Sigri Grill</p>
+            <h3>Sigri Paneer Tikka</h3>
+            <p class="flip-price">₹ 440</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Cottage cheese marinated in hung curd and roasted spices, skewered with peppers and onion, charred over
+              open coal.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="veg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/naan,bread" alt="Clay Oven Naan Trio"
+              loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge veg" aria-label="Vegetarian"></span>
+            <p class="flip-tag">Clay Oven</p>
+            <h3>Clay Oven Naan Trio</h3>
+            <p class="flip-price">₹ 240</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Garlic-chilli, ajwain, and plain — each one slapped onto the tandoor wall to order and pulled at ninety
+              seconds.</p>
+          </div>
+        </div>
+      </div>
+      <div class="flip-card reveal" tabindex="0" data-diet="nonveg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="tandoori-chicken.jpg" alt="Tandoori Chicken" loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge nonveg" aria-label="Non-vegetarian"></span>
+            <p class="flip-tag">Clay Oven</p>
+            <h3>Tandoori Chicken</h3>
+            <p class="flip-price">₹ 560</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Whole leg and breast marinated overnight in yogurt, ginger, and Kashmiri chilli, roasted in the clay
+              tandoor until charred at the edges.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="nonveg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/rogan,josh" alt="Kashmiri Rogan Josh"
+              loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge nonveg" aria-label="Non-vegetarian"></span>
+            <p class="flip-tag">Dhungar Smoke</p>
+            <h3>Kashmiri Rogan Josh</h3>
+            <p class="flip-price">₹ 700</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Bone-in mutton braised slowly with Kashmiri red chilli, fennel, and dried ginger, finished under a seal
+              of live coal smoke.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="veg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/dal,makhani" alt="Dal Makhani" loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge veg" aria-label="Vegetarian"></span>
+            <p class="flip-tag">Dhungar Smoke</p>
+            <h3>Dal Makhani</h3>
+            <p class="flip-price">₹ 410</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Black lentils and kidney beans simmered overnight with butter and cream, smoked under coal for a deep,
+              slow richness.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="veg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/palak,paneer" alt="Palak Paneer"
+              loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge veg" aria-label="Vegetarian"></span>
+            <p class="flip-tag">Dhungar Smoke</p>
+            <h3>Palak Paneer</h3>
+            <p class="flip-price">₹ 420</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Fresh cottage cheese cubes in a silky spinach gravy tempered with garlic and cumin, rested under smoke
+              before service.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="nonveg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/fish,tikka" alt="Amritsari Fish Tikka"
+              loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge nonveg" aria-label="Non-vegetarian"></span>
+            <p class="flip-tag">Sigri Grill</p>
+            <h3>Amritsari Fish Tikka</h3>
+            <p class="flip-price">₹ 640</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Chunks of river fish marinated in carom seed, gram flour, and mustard oil, seared hard over open coal
+              until crisp-edged.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card reveal" tabindex="0" data-diet="veg">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <img class="dish-photo" src="https://loremflickr.com/800/900/gulab,jamun" alt="Gulab Jamun" loading="lazy">
+            <div class="photo-overlay"></div>
+            <span class="diet-badge veg" aria-label="Vegetarian"></span>
+            <p class="flip-tag">Sweet Ending</p>
+            <h3>Gulab Jamun</h3>
+            <p class="flip-price">₹ 280</p>
+          </div>
+          <div class="flip-back">
+            <p class="flip-tag">Turn over</p>
+            <p>Warm milk dumplings fried to a deep amber and soaked in saffron-cardamom syrup, served with a shard of
+              pistachio brittle.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="menu-note reveal">Full tasting menu (7 courses) available on request — ₹ 2,400 per person, minimum two.
+    </p>
+  </section>
+
+  <section id="reserve">
+    <div class="reserve-wrap">
+      <div class="reveal">
+        <p class="section-eyebrow">Reserve</p>
+        <h2>Book your seat at the fire.</h2>
+        <p class="section-desc" style="margin-bottom:38px;">Seatings run at 7:00, 7:30, and 9:30 PM, Tuesday through
+          Sunday. We hold tables for 15 minutes past the reservation time.</p>
+        <form onsubmit="return handleReserve(event)">
+          <div class="form-row">
+            <div>
+              <label for="rName">Name</label>
+              <input id="rName" type="text" placeholder="Your name" required>
+            </div>
+            <div>
+              <label for="rPhone">Phone</label>
+              <input id="rPhone" type="tel" placeholder="+91" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="rDate">Date</label>
+              <input id="rDate" type="date" required>
+            </div>
+            <div>
+              <label for="rGuests">Guests</label>
+              <select id="rGuests">
+                <option>2 guests</option>
+                <option>3 guests</option>
+                <option>4 guests</option>
+                <option>5–6 guests</option>
+                <option>Private table (7+)</option>
+              </select>
+            </div>
+          </div>
+          <div class="submit-row">
+            <button type="submit" class="btn btn-primary" style="border:1px solid var(--ember);">Confirm
+              Reservation</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="reveal">
+        <div class="info-list">
+          <div class="info-item">
+            <h4>Address</h4>
+            <p>14 Hauz Khas Village, New Delhi 110016</p>
+          </div>
+          <div class="info-item">
+            <h4>Hours</h4>
+            <p>Tue–Sun, 7:00 PM – 12:00 AM · Closed Mondays</p>
+          </div>
+          <div class="info-item">
+            <h4>Contact</h4>
+            <p>+91 98111 22334 · table@agnidelhi.example</p>
+          </div>
+          <div class="info-item">
+            <h4>Dress</h4>
+            <p>Smart casual. Expect to smell like woodsmoke when you leave — we consider that a compliment.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-logo">AGNI</div>
+    <ul class="foot-links">
+      <li><a href="#flame">The Flame</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#reserve">Reserve</a></li>
+    </ul>
+    <p class="foot-copy">This is a sample/demo restaurant website built for design purposes — AGNI is a fictional
+      restaurant. © 2026.</p>
+  </footer>
+
+  <script>
+    // header scroll state
+    const header = document.getElementById('siteHeader');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // mobile nav toggle
+    const burger = document.getElementById('burgerBtn');
+    const navList = document.getElementById('navList');
+    burger.addEventListener('click', () => {
+      const open = navList.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open);
+    });
+    navList.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      navList.classList.remove('open');
+      burger.setAttribute('aria-expanded', false);
+    }));
+
+    // 3D tandoor parallax tilt (mouse) with reduced-motion respect
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const disc = document.getElementById('tandoorDisc');
+    const hero = document.querySelector('.hero');
+    if (!prefersReduced && window.matchMedia('(hover:hover)').matches) {
+      hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        disc.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 18}deg)`;
+      });
+      hero.addEventListener('mouseleave', () => {
+        disc.style.transform = 'rotateY(0deg) rotateX(0deg)';
+      });
+    }
+
+    // veg / non-veg filter tabs
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const menuCards = document.querySelectorAll('#menuGrid .flip-card');
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filterTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const filter = tab.dataset.filter;
+        menuCards.forEach(card => {
+          const match = filter === 'all' || card.dataset.diet === filter;
+          card.classList.toggle('hidden', !match);
+        });
+      });
+    });
+
+    // scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+
+    function handleReserve(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const original = btn.textContent;
+      btn.textContent = 'Table Held ✓';
+      btn.style.background = 'var(--turmeric)';
+      btn.style.borderColor = 'var(--turmeric)';
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        e.target.reset();
+      }, 2600);
+      return false;
+    }
+  </script>
+
+</body>
+
+</html>
